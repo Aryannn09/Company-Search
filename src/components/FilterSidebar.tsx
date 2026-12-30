@@ -171,8 +171,8 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = (props) => {
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative ml-auto flex h-full w-full max-w-xs flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+          <div className="relative ml-auto flex h-[100dvh] max-h-[100dvh] w-full max-w-xs flex-col bg-white shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4">
               <span className="text-base font-semibold text-slate-900">Filter Companies</span>
               <button
                 type="button"
@@ -183,14 +183,14 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = (props) => {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-5">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5">
               <FilterContent {...contentProps} />
             </div>
-            <div className="border-t border-slate-200 p-4">
+            <div className="shrink-0 border-t border-slate-200 bg-white px-4 pt-3 pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
               <button
                 type="button"
                 onClick={onCloseMobile}
-                className="w-full rounded-xl bg-[#0A1628] py-2.5 text-sm font-semibold text-white hover:bg-[#132542]"
+                className="w-full rounded-xl bg-[#0A1628] py-3 text-sm font-semibold text-white shadow-xs hover:bg-[#132542] active:scale-[0.99]"
               >
                 Apply Filters
               </button>

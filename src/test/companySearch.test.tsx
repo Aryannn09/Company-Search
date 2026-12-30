@@ -279,10 +279,10 @@ describe('App UI Integration', () => {
     fireEvent.change(input, { target: { value: 'U63241UP2023PTC100000' } });
 
     await waitFor(() => {
-      expect(screen.getByText('Chandika Textiles Private Limited')).toBeInTheDocument();
+      expect(screen.getAllByText('Chandika Textiles Private Limited').length).toBeGreaterThan(0);
     });
 
-    fireEvent.click(screen.getByText('Chandika Textiles Private Limited'));
+    fireEvent.click(screen.getAllByText('Chandika Textiles Private Limited')[0]);
 
     await waitFor(() => {
       expect(screen.getByText('No previous name recorded')).toBeInTheDocument();
@@ -314,5 +314,58 @@ describe('App UI Integration', () => {
       expect(screen.getByText('Unable to Load Company Dataset')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Retry Loading/i })).toBeInTheDocument();
     });
+  });
+
+  it('shows live autocomplete suggestions immediately below search bar and handles mobile filter drawer', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        text: async () => RAW_CSV,
+      }),
+    );
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/600 Verified Dataset Records/i)).toBeInTheDocument();
+    });
+
+    const input = screen.getByPlaceholderText(/Search by company name, old name, or CIN/i);
+
+    // Typing "Blue" shows live suggestions listbox immediately
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'Blue' } });
+    await waitFor(() => {
+      expect(screen.getByRole('listbox', { name: /Matching companies/i })).toBeInTheDocument();
+    });
+
+    // Typing previous name shows "Matched previous name" in suggestions
+    fireEvent.change(input, { target: { value: 'Everline Foods Pvt Ltd' } });
+    await waitFor(() => {
+      const listbox = screen.getByRole('listbox', { name: /Matching companies/i });
+      expect(listbox).toHaveTextContent('Quillon Agro India Private Limited');
+      expect(listbox).toHaveTextContent('Matched previous name');
+    });
+
+    // Typing nonsense shows sensible no-match message in suggestions
+    fireEvent.change(input, { target: { value: 'zzzznonexistent999' } });
+    await waitFor(() => {
+      const listbox = screen.getByRole('listbox', { name: /Matching companies/i });
+      expect(listbox).toHaveTextContent('No matching companies found');
+    });
+
+    // Clear search
+    fireEvent.click(screen.getByRole('button', { name: /Clear search query/i }));
+
+    // Open mobile filter drawer and verify Apply Filters + close button
+    fireEvent.click(screen.getByRole('button', { name: /Filters/i }));
+    const dialog = screen.getByRole('dialog', { name: /Filter Companies/i });
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Close filters/i })).toBeInTheDocument();
+    const applyBtn = screen.getByRole('button', { name: /Apply Filters/i });
+    expect(applyBtn).toBeInTheDocument();
+    fireEvent.click(applyBtn);
+    expect(screen.queryByRole('dialog', { name: /Filter Companies/i })).not.toBeInTheDocument();
   });
 });

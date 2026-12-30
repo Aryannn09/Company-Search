@@ -266,6 +266,12 @@ export function App() {
                 searchSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }
               onSelectSuggestion={handleSelectSuggestion}
+              suggestions={sortedResults.slice(0, 8)}
+              totalMatches={sortedResults.length}
+              onSelectCompany={(id) => {
+                setSelectedCompanyId(id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               totalCompanies={companies.length}
               searchInputRef={heroInputRef}
             />
