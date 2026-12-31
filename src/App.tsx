@@ -312,8 +312,17 @@ export function App() {
               searchInputRef={heroInputRef}
             />
 
-            {/* Main Search & Directory Section (hidden while autocomplete dropdown is active to prevent overlap/duplication) */}
-            {!isShowingSuggestions && (
+            {/* Subtle blurred backdrop overlay when autocomplete dropdown is open */}
+            {isShowingSuggestions && (
+              <div
+                data-testid="search-backdrop"
+                aria-hidden="true"
+                onClick={() => setDropdownOpen(false)}
+                className="fixed inset-0 z-20 bg-slate-950/20 backdrop-blur-[2px] transition-opacity duration-200"
+              />
+            )}
+
+            {/* Main Search & Directory Section */}
             <section
               id="search"
               ref={searchSectionRef}
@@ -395,7 +404,6 @@ export function App() {
                 </div>
               )}
             </section>
-            )}
 
             <AboutSection />
           </>

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import '@testing-library/jest-dom/vitest';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { parseCompaniesCsv } from '../utils/csvLoader';
 import { formatDate, formatINR } from '../utils/formatters';
 import {
@@ -333,16 +333,24 @@ describe('App UI Integration', () => {
 
     const input = screen.getByPlaceholderText(/Search by company name, old name, or CIN/i);
 
-    // Typing "Blue" shows live suggestions listbox (max 5 results) and hides directory results so they never overlap or duplicate
+    // Typing "Blue" shows live suggestions listbox (max 5 results) with subtle backdrop overlay
     fireEvent.change(input, { target: { value: 'Blue' } });
     await waitFor(() => {
       const listbox = screen.getByRole('listbox', { name: /Matching companies/i });
       expect(listbox).toBeInTheDocument();
-      expect(screen.getAllByRole('option').length).toBeLessThanOrEqual(5);
-      expect(screen.queryByLabelText('Company Search Directory')).not.toBeInTheDocument();
+      expect(within(listbox).getAllByRole('option').length).toBeLessThanOrEqual(5);
+      expect(screen.getByTestId('search-backdrop')).toBeInTheDocument();
     });
 
-    // Clicking Search closes the dropdown and displays the full search results below
+    // Clicking the backdrop closes the dropdown and returns to the normal page
+    fireEvent.click(screen.getByTestId('search-backdrop'));
+    await waitFor(() => {
+      expect(screen.queryByRole('listbox', { name: /Matching companies/i })).not.toBeInTheDocument();
+      expect(screen.queryByTestId('search-backdrop')).not.toBeInTheDocument();
+    });
+
+    // Typing again and clicking Search closes the dropdown and displays the full search results below
+    fireEvent.change(input, { target: { value: 'Blue' } });
     fireEvent.click(screen.getByRole('button', { name: /^Search$/i }));
     await waitFor(() => {
       expect(screen.queryByRole('listbox', { name: /Matching companies/i })).not.toBeInTheDocument();
