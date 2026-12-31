@@ -333,11 +333,20 @@ describe('App UI Integration', () => {
 
     const input = screen.getByPlaceholderText(/Search by company name, old name, or CIN/i);
 
-    // Typing "Blue" shows live suggestions listbox immediately
-    fireEvent.focus(input);
+    // Typing "Blue" shows live suggestions listbox (max 5 results) and hides directory results so they never overlap or duplicate
     fireEvent.change(input, { target: { value: 'Blue' } });
     await waitFor(() => {
-      expect(screen.getByRole('listbox', { name: /Matching companies/i })).toBeInTheDocument();
+      const listbox = screen.getByRole('listbox', { name: /Matching companies/i });
+      expect(listbox).toBeInTheDocument();
+      expect(screen.getAllByRole('option').length).toBeLessThanOrEqual(5);
+      expect(screen.queryByLabelText('Company Search Directory')).not.toBeInTheDocument();
+    });
+
+    // Clicking Search closes the dropdown and displays the full search results below
+    fireEvent.click(screen.getByRole('button', { name: /^Search$/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole('listbox', { name: /Matching companies/i })).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Company Search Directory')).toBeInTheDocument();
     });
 
     // Typing previous name shows "Matched previous name" in suggestions

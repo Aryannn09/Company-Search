@@ -1206,3 +1206,61 @@ The user's current state is as follows:
 Active Document: c:\Users\Lenovo\Desktop\Company Search\.gitignore (LANGUAGE_UNSPECIFIED)
 Cursor is on line: 1
 </ADDITIONAL_METADATA>
+
+## Assistant (2026-12-31T13:18:33Z)
+
+Updated the chat backups and committed (`becfe04`). Waiting for `git push origin main` to finish.
+
+## Assistant (2026-12-31T13:18:37Z)
+
+I have updated [antigravity-conversation.md](file:///c:/Users/Lenovo/Desktop/Company%20Search/ai-chats/antigravity-conversation.md) and [chat_backup.md](file:///c:/Users/Lenovo/Desktop/Company%20Search/chat_backup.md), committed the dropdown fix (`becfe04`, 4 files changed), and pushed to `main` on https://github.com/Aryannn09/Company-Search.git.
+
+---
+
+## User (2026-12-31T13:26:05Z)
+
+<USER_REQUEST>
+the autocomplete is still overlapping the company results and showing the same companies twice please improve the search ui so that suggestions appear only while typing with a maximum of 5 results and clicking search or pressing enter closes the dropdown and displays the full search results below it make sure suggestions and actual results never appear together or duplicate each other keep the layout clean properly spaced and responsive on desktop and mobile without changing the existing design or search functionality
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-31T18:56:05+05:30.
+
+The user's current state is as follows:
+Active Document: c:\Users\Lenovo\Desktop\Company Search\.gitignore (LANGUAGE_UNSPECIFIED)
+Cursor is on line: 1
+
+The user has uploaded 1 image(s):
+- C:/Users/Lenovo/.gemini/antigravity/brain/4753761d-67bf-4022-98f1-24f4ca4c9433/.user_uploaded/media_1798723562842_58e8f71e.jpg
+You can embed this image in an artifact if you need the USER to review it.
+</ADDITIONAL_METADATA>
+
+## Assistant (2026-12-31T13:26:55Z)
+
+I updated [HeroSection.tsx](file:///c:/Users/Lenovo/Desktop/Company%20Search/src/components/HeroSection.tsx) and [App.tsx](file:///c:/Users/Lenovo/Desktop/Company%20Search/src/App.tsx) so live autocomplete suggestions and the full search results never appear together or overlap.
+
+### What Changed
+- **Separated Live Typing (`query`) from Committed Search (`submittedQuery`)**:
+  - **While typing**: The autocomplete dropdown appears below the search bar with a maximum of **5** matching suggestions (`liveSuggestionResults.slice(0, 5)`), and the `#search` results directory below is hidden (`!isShowingSuggestions`) so suggestions and result cards never overlap or duplicate each other.
+  - **On Search / Enter / "View all matches"**: `submittedQuery` is updated, the dropdown closes (`dropdownOpen = false`), and the full matching results are displayed in `#search` below.
+  - **On tapping a suggestion**: The dropdown closes, `submittedQuery` is saved (so navigating back preserves the search), and the company detail view opens directly.
+  - **On Clear (`X`) or Escape**: Clearing resets both `query` and `submittedQuery` and shows the full directory; pressing `Escape` or tapping outside closes the dropdown.
+
+### Verification
+- **Automated Tests (`npm test`)**: **16/16 tests** passed in [companySearch.test.tsx](file:///c:/Users/Lenovo/Desktop/Company%20Search/src/test/companySearch.test.tsx), including verification that typing `"Blue"` shows at most 5 suggestions while hiding the directory results, and clicking **Search** closes the dropdown and displays the full results below.
+- **Production Build (`npm run build`)**: Passed (`tsc -b && vite build`).
+- **Lint (`npm run lint`)**: Passed with 0 warnings and 0 errors (`oxlint`).
+
+---
+
+## User (2026-12-31T13:27:46Z)
+
+<USER_REQUEST>
+push the changes and update chat
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-31T18:57:46+05:30.
+
+The user's current state is as follows:
+Active Document: c:\Users\Lenovo\Desktop\Company Search\.gitignore (LANGUAGE_UNSPECIFIED)
+Cursor is on line: 1
+</ADDITIONAL_METADATA>

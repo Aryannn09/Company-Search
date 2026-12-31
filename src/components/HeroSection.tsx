@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowRight, Database, History, Search, SearchX, Sparkles, X } from 'lucide-react';
 import type { SearchResultItem } from '../types/company';
 import { HighlightText } from './HighlightText';
@@ -10,6 +10,8 @@ interface HeroSectionProps {
   onClearQuery: () => void;
   onSubmitSearch: () => void;
   onSelectSuggestion: (suggestion: string) => void;
+  dropdownOpen: boolean;
+  onDropdownOpenChange: (open: boolean) => void;
   suggestions: SearchResultItem[];
   totalMatches: number;
   onSelectCompany: (companyId: string) => void;
@@ -31,17 +33,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onClearQuery,
   onSubmitSearch,
   onSelectSuggestion,
+  dropdownOpen,
+  onDropdownOpenChange,
   suggestions,
   totalMatches,
   onSelectCompany,
   totalCompanies,
   searchInputRef,
 }) => {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
 
   const hasQuery = query.trim().length > 0;
   const showDropdown = dropdownOpen && hasQuery;
+  const visibleSuggestions = suggestions.slice(0, 5);
 
   // Close suggestions when tapping/clicking outside the search container
   useEffect(() => {
@@ -50,7 +54,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         searchContainerRef.current &&
         !searchContainerRef.current.contains(event.target as Node)
       ) {
-        setDropdownOpen(false);
+        onDropdownOpenChange(false);
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
@@ -59,16 +63,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       document.removeEventListener('mousedown', handleOutsideClick);
       document.removeEventListener('touchstart', handleOutsideClick);
     };
-  }, []);
+  }, [onDropdownOpenChange]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setDropdownOpen(false);
+    onDropdownOpenChange(false);
     onSubmitSearch();
   };
 
   const handlePickCompany = (companyId: string) => {
-    setDropdownOpen(false);
+    onDropdownOpenChange(false);
     onSelectCompany(companyId);
   };
 
@@ -133,14 +137,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   id="hero-company-search"
                   type="text"
                   value={query}
-                  onFocus={() => setDropdownOpen(true)}
                   onChange={(e) => {
                     onQueryChange(e.target.value);
-                    setDropdownOpen(true);
+                    onDropdownOpenChange(e.target.value.trim().length > 0);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Escape') {
-                      setDropdownOpen(false);
+                      onDropdownOpenChange(false);
                     }
                   }}
                   placeholder="Search by company name, old name, or CIN (e.g., Bluepeak, U63241)..."
@@ -156,6 +159,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     type="button"
                     onClick={() => {
                       onClearQuery();
+                      onDropdownOpenChange(false);
                       searchInputRef.current?.focus();
                     }}
                     aria-label="Clear search query"
@@ -173,15 +177,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
             </form>
 
-            {/* Live Search Suggestions Panel */}
+            {/* Live Search Suggestions Panel (only while typing, max 5 results) */}
             {showDropdown && (
               <div
                 id="hero-search-suggestions"
                 role="listbox"
                 aria-label="Matching companies"
-                className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white text-left text-slate-900 shadow-2xl shadow-slate-950/25"
+                className="absolute left-0 right-0 top-full z-50 mt-2 flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left text-slate-900 shadow-2xl shadow-slate-950/25"
               >
-                {suggestions.length === 0 ? (
+                {visibleSuggestions.length === 0 ? (
                   <div className="flex items-start gap-3 px-4 py-4 text-sm text-slate-600">
                     <SearchX className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" />
                     <div>
@@ -200,11 +204,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         </span>{' '}
                         {totalMatches === 1 ? 'match' : 'matches'} found
                       </span>
-                      <span>Tap a company to view details</span>
+                      <span>Tap to open or press Enter</span>
                     </div>
 
-                    <ul className="max-h-[38dvh] divide-y divide-slate-100 overflow-y-auto overscroll-contain sm:max-h-64">
-                      {suggestions.map(({ company, matchSource }) => (
+                    <ul className="max-h-[38dvh] divide-y divide-slate-100 overflow-y-auto overscroll-contain sm:max-h-72">
+                      {visibleSuggestions.map(({ company, matchSource }) => (
                         <li key={company.id} role="option" aria-selected={false}>
                           <button
                             type="button"
@@ -250,12 +254,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       ))}
                     </ul>
 
-                    {totalMatches > suggestions.length && (
+                    {totalMatches > visibleSuggestions.length && (
                       <button
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => {
-                          setDropdownOpen(false);
+                          onDropdownOpenChange(false);
                           onSubmitSearch();
                         }}
                         className="flex w-full items-center justify-center gap-1.5 border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-blue-700 hover:bg-blue-50"
@@ -281,7 +285,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 key={example}
                 type="button"
                 onClick={() => {
-                  setDropdownOpen(false);
+                  onDropdownOpenChange(false);
                   onSelectSuggestion(example);
                 }}
                 className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-slate-200 transition-all hover:border-blue-400/50 hover:bg-blue-500/20 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"

@@ -25,6 +25,8 @@ export function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [query, setQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [filters, setFilters] = useState<FilterState>({ states: [], statuses: [] });
   const [sortBy, setSortBy] = useState<SortOption>('relevance');
   const [pageSize, setPageSize] = useState(12);
@@ -122,10 +124,23 @@ export function App() {
       .sort((a, b) => a.label.localeCompare(b.label));
   }, [companies]);
 
-  const hasActiveQuery = query.trim().length > 0;
+  const hasActiveQuery = submittedQuery.trim().length > 0;
   const hasActiveFilters = filters.states.length > 0 || filters.statuses.length > 0;
+  const isShowingSuggestions = dropdownOpen && query.trim().length > 0;
 
-  const rawSearchResults = useMemo(() => searchEngine.search(query), [searchEngine, query]);
+  // Live autocomplete suggestions (computed from live `query` while typing)
+  const liveSuggestionResults = useMemo(() => {
+    if (!query.trim()) return [];
+    const raw = searchEngine.search(query);
+    const filtered = filterSearchResults(raw, filters);
+    return sortSearchResults(filtered, 'relevance', true);
+  }, [searchEngine, query, filters]);
+
+  // Full directory results (computed from committed `submittedQuery`)
+  const rawSearchResults = useMemo(
+    () => searchEngine.search(submittedQuery),
+    [searchEngine, submittedQuery],
+  );
 
   const filteredResults = useMemo(
     () => filterSearchResults(rawSearchResults, filters),
@@ -152,14 +167,29 @@ export function App() {
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
-    setCurrentPage(1);
-    if (value.trim() && sortBy !== 'relevance') {
-      // Keep user's explicit sort if they chose one; otherwise default to relevance
+    if (!value.trim()) {
+      setSubmittedQuery('');
+      setDropdownOpen(false);
+      setCurrentPage(1);
     }
+  };
+
+  const handleSubmitSearch = () => {
+    setSubmittedQuery(query);
+    setDropdownOpen(false);
+    setCurrentPage(1);
+    if (query.trim()) {
+      setSortBy('relevance');
+    }
+    setTimeout(() => {
+      searchSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 0);
   };
 
   const handleClearQuery = () => {
     setQuery('');
+    setSubmittedQuery('');
+    setDropdownOpen(false);
     setCurrentPage(1);
     if (sortBy === 'relevance') {
       setSortBy('name_asc');
@@ -168,9 +198,13 @@ export function App() {
 
   const handleSelectSuggestion = (suggestion: string) => {
     setQuery(suggestion);
+    setSubmittedQuery(suggestion);
+    setDropdownOpen(false);
     setSortBy('relevance');
     setCurrentPage(1);
-    searchSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      searchSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 0);
   };
 
   const handleToggleState = (state: string) => {
@@ -262,13 +296,15 @@ export function App() {
               query={query}
               onQueryChange={handleQueryChange}
               onClearQuery={handleClearQuery}
-              onSubmitSearch={() =>
-                searchSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              }
+              onSubmitSearch={handleSubmitSearch}
               onSelectSuggestion={handleSelectSuggestion}
-              suggestions={sortedResults.slice(0, 8)}
-              totalMatches={sortedResults.length}
+              dropdownOpen={dropdownOpen}
+              onDropdownOpenChange={setDropdownOpen}
+              suggestions={liveSuggestionResults.slice(0, 5)}
+              totalMatches={liveSuggestionResults.length}
               onSelectCompany={(id) => {
+                setSubmittedQuery(query);
+                setDropdownOpen(false);
                 setSelectedCompanyId(id);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -276,7 +312,8 @@ export function App() {
               searchInputRef={heroInputRef}
             />
 
-            {/* Main Search & Directory Section */}
+            {/* Main Search & Directory Section (hidden while autocomplete dropdown is active to prevent overlap/duplication) */}
+            {!isShowingSuggestions && (
             <section
               id="search"
               ref={searchSectionRef}
@@ -304,7 +341,7 @@ export function App() {
                     <SearchControlsBar
                       totalMatches={sortedResults.length}
                       totalDataset={companies.length}
-                      query={query}
+                      query={submittedQuery}
                       filters={filters}
                       sortBy={hasActiveQuery || sortBy !== 'relevance' ? sortBy : 'name_asc'}
                       pageSize={pageSize}
@@ -336,7 +373,7 @@ export function App() {
                             <CompanyCard
                               key={item.company.id}
                               item={item}
-                              query={query}
+                              query={submittedQuery}
                               onSelect={(id) => {
                                 setSelectedCompanyId(id);
                                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -358,6 +395,7 @@ export function App() {
                 </div>
               )}
             </section>
+            )}
 
             <AboutSection />
           </>
