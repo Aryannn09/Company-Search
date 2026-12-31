@@ -75,7 +75,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   return (
     <section
       id="home"
-      className="relative border-b border-slate-200/80 bg-[#0A1628] text-white"
+      className="relative z-30 border-b border-slate-200/80 bg-[#0A1628] text-white"
     >
       {/* Clipped background wrapper so the search dropdown is never clipped */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -203,7 +203,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       <span>Tap a company to view details</span>
                     </div>
 
-                    <ul className="max-h-[42dvh] divide-y divide-slate-100 overflow-y-auto overscroll-contain sm:max-h-80">
+                    <ul className="max-h-[38dvh] divide-y divide-slate-100 overflow-y-auto overscroll-contain sm:max-h-64">
                       {suggestions.map(({ company, matchSource }) => (
                         <li key={company.id} role="option" aria-selected={false}>
                           <button

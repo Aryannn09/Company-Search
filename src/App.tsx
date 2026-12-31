@@ -280,7 +280,7 @@ export function App() {
             <section
               id="search"
               ref={searchSectionRef}
-              className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8"
+              className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8"
               aria-label="Company Search Directory"
             >
               {loadError ? (
